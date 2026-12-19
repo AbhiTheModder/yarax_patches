@@ -1,7 +1,8 @@
 diff --git a/py/pyproject.toml b/py/pyproject.toml
+index eddf87a6..8afa5dea 100644
 --- a/py/pyproject.toml
 +++ b/py/pyproject.toml
-@@ -3,8 +3,8 @@
+@@ -3,8 +3,8 @@ requires = ["maturin>=1.0"]
  build-backend = "maturin"
  
  [project]
@@ -10,5 +11,5 @@ diff --git a/py/pyproject.toml b/py/pyproject.toml
 +name = "yarax-python-dex"
 +description = "Patched YARA-X Python bindings for APKiD (restored DEX fields)"
  dynamic = ["version"]
- requires-python = ">=3.9"
+ requires-python = ">=3.11"
  readme = "README.md"

@@ -1,8 +1,8 @@
 diff --git a/lib/src/modules/protos/dex.proto b/lib/src/modules/protos/dex.proto
-index acb238c4..a85f5c29 100644
+index c4abc514..f5d3b64b 100644
 --- a/lib/src/modules/protos/dex.proto
 +++ b/lib/src/modules/protos/dex.proto
-@@ -50,6 +50,19 @@ message DexHeader {
+@@ -51,6 +54,19 @@ message DexHeader {
      optional uint32 link_size = 8;
      // Offset pointing to the link section data.
      optional uint32 link_off = 9 [(yara.field_options).fmt = "x"];
@@ -22,7 +22,7 @@ index acb238c4..a85f5c29 100644
      // Size in bytes of the main data section.
      optional uint32 data_size = 23;
      // File offset pointing to the main data block.
-@@ -96,8 +109,10 @@ message ClassItem {
+@@ -97,8 +118,10 @@ message ClassItem {
      optional uint32 access_flags = 2 [(yara.field_options).fmt = "flags:AccessFlag"];
      // Superclass descriptor inherited by this object.
      optional string superclass = 3;

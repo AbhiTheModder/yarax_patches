@@ -1,0 +1,100 @@
+diff --git a/py/src/lib.rs b/py/src/lib.rs
+index af43cde6..085b7399 100644
+--- a/py/src/lib.rs
++++ b/py/src/lib.rs
+@@ -1029,6 +1029,7 @@ struct Scanner {
+     // original location and the reference remains valid.
+     _rules: Py<Rules>,
+     inner: yrx::Scanner<'static>,
++    collect_module_outputs: bool,
+ }
+ 
+ impl Scanner {
+@@ -1056,6 +1057,7 @@ impl Scanner {
+         // SAFETY: see the comment above, the value never leaves this thread.
+         unsafe impl<T> Send for AssertSend<T> {}
+ 
++        let collect_module_outputs = self.collect_module_outputs;
+         let scanner = AssertSend(&mut self.inner);
+         let results = py
+             .detach(move || {
+@@ -1067,7 +1069,7 @@ impl Scanner {
+             .0
+             .map_err(map_scan_err)?;
+ 
+-        scan_results_to_py(py, results)
++        scan_results_to_py(py, results, collect_module_outputs)
+     }
+ }
+ 
+@@ -1082,10 +1084,24 @@ impl Scanner {
+                 let rules_ptr: *const yrx::Rules = &rules.deref().inner.rules;
+                 unsafe { &*rules_ptr }
+             };
+-            Self { _rules: rules, inner: yrx::Scanner::new(rules_ref) }
++            Self {
++                _rules: rules,
++                inner: yrx::Scanner::new(rules_ref),
++                collect_module_outputs: true,
++            }
+         })
+     }
+ 
++    /// Controls whether `ScanResults.module_outputs` is populated after
++    /// each scan.
++    ///
++    /// Converting module output to Python objects is expensive for large
++    /// data, so callers that never use `ScanResults.module_outputs` can
++    /// skip the conversion. The default is `True`.
++    fn set_collect_module_outputs(&mut self, yes: bool) {
++        self.collect_module_outputs = yes;
++    }
++
+     /// Sets the value of a global variable.
+     ///
+     /// The variable must has been previously defined by calling
+@@ -1460,7 +1476,7 @@ impl Rules {
+             let results = scanner
+                 .scan(data.as_bytes())
+                 .map_err(|err| ScanError::new_err(err.to_string()))?;
+-            Python::attach(|py| scan_results_to_py(py, results))
++            Python::attach(|py| scan_results_to_py(py, results, true))
+         });
+         data.release(py);
+         result
+@@ -1481,7 +1497,7 @@ impl Rules {
+             let results = scanner
+                 .scan_with_options(data.as_bytes(), options)
+                 .map_err(|err| ScanError::new_err(err.to_string()))?;
+-            Python::attach(|py| scan_results_to_py(py, results))
++            Python::attach(|py| scan_results_to_py(py, results, true))
+         });
+         data.release(py);
+         result
+@@ -1610,6 +1626,7 @@ impl<'a> Data<'a> {
+ fn scan_results_to_py(
+     py: Python,
+     scan_results: yrx::ScanResults,
++    collect_module_outputs: bool,
+ ) -> PyResult<Py<ScanResults>> {
+     let matching_rules = scan_results
+         .matching_rules()
+@@ -1617,11 +1634,14 @@ fn scan_results_to_py(
+         .collect::<PyResult<Vec<_>>>()?;
+ 
+     let module_outputs = PyDict::new(py);
+-    let outputs = scan_results.module_outputs();
+ 
+-    if outputs.len() > 0 {
+-        for (module, output) in outputs {
+-            module_outputs.set_item(module, proto_to_json(py, output)?)?;
++    if collect_module_outputs {
++        let outputs = scan_results.module_outputs();
++
++        if outputs.len() > 0 {
++            for (module, output) in outputs {
++                module_outputs.set_item(module, proto_to_json(py, output)?)?;
++            }
+         }
+     }
+ 

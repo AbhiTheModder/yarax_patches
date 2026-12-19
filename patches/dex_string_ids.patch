@@ -1,6 +1,8 @@
+diff --git a/lib/src/modules/protos/dex.proto b/lib/src/modules/protos/dex.proto
+index c4abc514..f5d3b64b 100644
 --- a/lib/src/modules/protos/dex.proto
 +++ b/lib/src/modules/protos/dex.proto
-@@ -28,6 +28,9 @@
+@@ -29,6 +29,9 @@ message Dex {
      repeated ClassItem class_defs = 8;
      // Mapping metadata table listing item offsets and sizes.
      optional MapList map_list = 9;
@@ -10,7 +12,7 @@
  }
  
  // See: https://source.android.com/docs/core/runtime/dex-format#header-item
-@@ -73,6 +76,11 @@
+@@ -61,6 +77,11 @@ message DexHeader {
      optional uint32 header_offset = 26 [(yara.field_options).fmt = "x"];
  }
  
@@ -22,38 +24,37 @@
  message ProtoItem {
      // Short-form signature representing the return and argument types.
      optional string shorty = 1;
+diff --git a/lib/src/modules/dex/parser.rs b/lib/src/modules/dex/parser.rs
+index 0d3db0e9..11111111 100644
 --- a/lib/src/modules/dex/parser.rs
 +++ b/lib/src/modules/dex/parser.rs
-@@ -33,6 +33,9 @@
-         // Extract defined strings
-         let strings = Self::parse_strings(data, &header);
+@@ -130,6 +130,9 @@ impl Dex {
+             &mut budget,
+         );
  
 +        // Extract string identifier items (offsets into string data)
 +        let string_ids = Self::parse_string_ids(data, &header);
 +
-         // Extract defined types
-         let types = Self::parse_types(data, &header, &strings);
+         // Extract map information
+         let map_list = Self::parse_map_items(data, &header, &mut budget);
  
-@@ -58,6 +61,7 @@
- 
-         dex.header = MessageField::some(header.into());
-         dex.strings = strings;
+@@ -141,6 +144,7 @@ impl Dex {
+         // an entry that can't be parsed doesn't shift the indices of the
+         // following ones. Only the entries that were parsed are exposed.
+         dex.strings = strings.into_iter().flatten().collect();
 +        dex.string_ids = string_ids;
-         dex.types = types;
-         dex.protos = protos;
+         dex.types = types.into_iter().flatten().collect();
+         dex.protos = protos.into_iter().flatten().collect();
          dex.fields = fields;
-@@ -190,6 +194,34 @@
-             .collect()
+@@ -368,6 +372,31 @@ impl Dex {
+         }
      }
  
 +    /// Collects string identifier items (offsets into the string data
 +    /// section) from the string_ids_off table.
 +    ///
 +    /// See: https://source.android.com/docs/core/runtime/dex-format#string-id-item
-+    fn parse_string_ids(
-+        data: &[u8],
-+        header: &DexHeader,
-+    ) -> Vec<protos::dex::StringId> {
++    fn parse_string_ids(data: &[u8], header: &DexHeader) -> Vec<protos::dex::StringId> {
 +        if header.string_ids_off == 0 {
 +            return Vec::new();
 +        }
@@ -74,6 +75,6 @@
 +            .collect()
 +    }
 +
-     /// Parses string by index in the string_ids_off table
+     /// Collects a list of types in a hashmap from type_ids_off list.
+     /// Each item in the list is an index that points to a string table.
      ///
-     /// idx - is an index in the string_ids_off table
