@@ -1,13 +1,42 @@
-diff --git a/py/Cargo.toml b/py/Cargo.toml
-index 800a544e..b6e50b3e 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace.package]
+-version = "1.25.0"
++version = "1.25.1"
+ authors = ["Victor M. Alvarez <vmalvarez@virustotal.com>"]
+ edition = "2024"
+ homepage = "https://virustotal.github.io/yara-x"
+@@ -111,16 +111,16 @@
+ wasmtime = { version = "48.0.10", default-features = false }
+ x509-parser = "0.18.1"
+ yansi = "1.0.1"
+-yara-x = { path = "lib", version = "=1.25.0", default-features = false, features = [
++yara-x = { path = "lib", version = "=1.25.1", default-features = false, features = [
+     "constant-folding",
+     "exact-atoms",
+     "fast-regexp",
+     "generate-proto-code",
+ ] }
+-yara-x-fmt = { path = "fmt", version = "=1.25.0" }
+-yara-x-macros = { path = "macros", version = "=1.25.0" }
+-yara-x-parser = { path = "parser", version = "=1.25.0" }
+-yara-x-proto = { path = "proto", version = "=1.25.0" }
++yara-x-fmt = { path = "fmt", version = "=1.25.1" }
++yara-x-macros = { path = "macros", version = "=1.25.1" }
++yara-x-parser = { path = "parser", version = "=1.25.1" }
++yara-x-proto = { path = "proto", version = "=1.25.1" }
+ zip = { version = "9.8.2", default-features = false }
+ tinyzip = "0.4.0"
+ simd-adler32 = "0.3.10"
 --- a/py/Cargo.toml
 +++ b/py/Cargo.toml
-@@ -67,7 +67,7 @@ serde_json = { workspace = true }
+@@ -67,7 +67,7 @@
  strum = { workspace = true }
  strum_macros = { workspace = true }
  
 -yara-x = { workspace = true }
-+yara-x = { path = "../lib", version = "1.25.0", default-features = false, features = ["dex-module", "hash-module", "crypto", "pe-module", "elf-module", "generate-proto-code"] }
++yara-x = { path = "../lib", version = "1.25.1", default-features = false, features = ["dex-module", "hash-module", "crypto", "pe-module", "elf-module", "generate-proto-code"] }
  yara-x-proto = { workspace = true }
  yara-x-fmt = { workspace = true }
  yara-x-parser = { workspace = true }

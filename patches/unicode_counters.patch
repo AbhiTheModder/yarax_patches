@@ -1,0 +1,53 @@
+--- a/lib/src/modules/protos/dex.proto
++++ b/lib/src/modules/protos/dex.proto
+@@ -32,6 +32,11 @@
+     // String identifier items with offsets into the string data section
+     // (restored for parity with yara-C, which exposes string_ids[i].offset).
+     repeated StringId string_ids = 10;
++    // Number of field names containing non-ASCII bytes, counted in one pass
++    // by the parser (a name counts iff it matches /[^\x00-\x7F]{1,4}/).
++    optional uint32 unicode_field_names_count = 11;
++    // Number of method names containing non-ASCII bytes, same criteria.
++    optional uint32 unicode_method_names_count = 12;
+ }
+ 
+ // See: https://source.android.com/docs/core/runtime/dex-format#header-item
+--- a/lib/src/modules/dex/parser.rs
++++ b/lib/src/modules/dex/parser.rs
+@@ -133,6 +133,27 @@
+         // Extract string identifier items (offsets into string data)
+         let string_ids = Self::parse_string_ids(data, &header);
+ 
++        // Count names containing non-ASCII bytes in a single pass. A name
++        // matches the yara regex /[^\x00-\x7F]{1,4}/ iff it contains at
++        // least one byte >= 0x80, so rules can use these counters instead
++        // of iterating over every field/method name.
++        let unicode_field_names_count = fields
++            .iter()
++            .filter(|item| {
++                item.name
++                    .as_ref()
++                    .is_some_and(|name| name.as_bytes().iter().any(|b| *b >= 0x80))
++            })
++            .count() as u32;
++        let unicode_method_names_count = methods
++            .iter()
++            .filter(|item| {
++                item.name
++                    .as_ref()
++                    .is_some_and(|name| name.as_bytes().iter().any(|b| *b >= 0x80))
++            })
++            .count() as u32;
++
+         // Extract map information
+         let map_list = Self::parse_map_items(data, &header, &mut budget);
+ 
+@@ -150,6 +171,8 @@
+         dex.fields = fields;
+         dex.methods = methods;
+         dex.class_defs = class_defs;
++        dex.set_unicode_field_names_count(unicode_field_names_count);
++        dex.set_unicode_method_names_count(unicode_method_names_count);
+ 
+         if let Some(map_list) = map_list {
+             dex.map_list = MessageField::some(map_list);

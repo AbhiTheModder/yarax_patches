@@ -74,7 +74,7 @@ jobs:
         shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          sed -i.bak "s/^version = \"1.25.0\"/version = \"${VERSION}\"/" yara-x/Cargo.toml
+          sed -i.bak "s/^version = \"1.25.1\"/version = \"${VERSION}\"/" yara-x/Cargo.toml
           rm -f yara-x/Cargo.toml.bak
 
       - name: Build wheels
@@ -125,7 +125,7 @@ jobs:
         shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          sed -i.bak "s/^version = \"1.25.0\"/version = \"${VERSION}\"/" yara-x/Cargo.toml
+          sed -i.bak "s/^version = \"1.25.1\"/version = \"${VERSION}\"/" yara-x/Cargo.toml
           rm -f yara-x/Cargo.toml.bak
 
       - name: Build sdist
